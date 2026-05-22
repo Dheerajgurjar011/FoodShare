@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Foods - FoodShare</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <a href="/" class="logo">
+                <i class="fa-solid fa-bowl-food"></i> FoodShare
+            </a>
+            <div class="nav-links">
+                <a href="/dashboard">Dashboard</a>
+                <a href="/logout" class="btn btn-outline text-danger">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container" style="padding: 3rem 0;">
+        <div class="page-header">
+            <h1 th:text="${#strings.equalsIgnoreCase(user.role, 'DONOR') ? 'My Donations' : 'Available Food'}">Foods</h1>
+            
+            <div class="search-bar">
+                <i class="fa-solid fa-search"></i>
+                <input type="text" id="searchInput" placeholder="Search by name, location..." onkeyup="filterFoods()">
+            </div>
+            
+            <th:block th:if="${#strings.equalsIgnoreCase(user.role, 'DONOR')}">
+                <a href="/addFood" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Add New Food</a>
+            </th:block>
+        </div>
+        
+        <div class="filter-container">
+            <div class="filter-chip active" onclick="setFilter('ALL', this)">All Foods</div>
+            <div class="filter-chip" onclick="setFilter('VEG', this)">Veg Only</div>
+            <div class="filter-chip" onclick="setFilter('NON_VEG', this)">Non-Veg Only</div>
+            <div class="filter-chip" onclick="setSort('EXPIRY', this)">Expiring Soonest</div>
+            <div class="filter-chip" onclick="setSort('SERVINGS', this)">Largest Servings</div>
+        </div>
+
+        <div class="foods-grid" id="foodsGrid">
+            <!-- Iterate over foods passed in model -->
+            <div th:each="food : ${foods}" class="food-card glassmorphism"
+     th:data-type="${food.foodType}" 
+     th:data-name="${#strings.toLowerCase(food.foodName)}"
+     th:data-location="${#strings.toLowerCase(food.location)}"
+     th:data-servings="${food.servings}"
+     th:data-expiry="${food.expiryTime}">
+
+    <!-- 🔥 STATUS BADGE -->
+    <div class="status-badge"
+         th:classappend="${food.status.name() == 'AVAILABLE'} ? 'available' :
+                         (${food.status.name() == 'IN_PROGRESS'} ? 'claimed' : 'delivered')"
+         th:text="${food.status.name()}">
+    </div>
+
+    <!-- HEADER -->
+    <div class="food-header">
+        <h3 class="food-title" th:text="${food.foodName}"></h3>
+
+        <span class="food-type"
+              th:classappend="${food.foodType == 'VEG'} ? 'type-veg' : 'type-nonveg'"
+              th:text="${food.foodType}">
+        </span>
+    </div>
+
+    <!-- FOOD IMAGE -->
+    <div th:if="${food.foodImagePath != null}" style="margin-top: 1rem; margin-bottom: 0.5rem; border-radius: 0.5rem; overflow: hidden; height: 150px;">
+        <img th:src="${food.foodImagePath}" alt="Food Image" style="width: 100%; height: 100%; object-fit: cover;">
+    </div>
+
+    <hr class="divider">
+
+    <!-- 🍱 SERVINGS -->
+    <div class="food-info">
+        <p><i class="fa-solid fa-utensils"></i> 
+            <b th:text="${food.servings}"></b> Servings</p>
+
+        <p><i class="fa-solid fa-box"></i> 
+            <b th:text="${food.quantity}"></b> Plates</p>
+    </div>
+
+    <!-- 📍 LOCATION -->
+    <div class="food-info">
+        <p><i class="fa-solid fa-location-dot"></i> 
+            <span th:text="${food.location}"></span></p>
+
+        <p><i class="fa-solid fa-phone"></i> 
+            <span th:text="${food.contact}"></span></p>
+    </div>
+
+    <hr class="divider">
+
+    <!-- ⏰ EXPIRY -->
+    <div class="expiry-section">
+   <p>
+    <i class="fa-solid fa-clock"></i>
+    Expires:
+
+    <!-- ✅ 1. If status is EXPIRED or past expiryTime -->
+    <span th:if="${food.status.name() == 'EXPIRED' or (food.status.name() != 'EXPIRED' and food.expiryTime != null and food.expiryTime.isBefore(T(java.time.LocalDateTime).now()))}"
+          class="expired-text">
+        Expired
+    </span>
+
+    <!-- ✅ 2. If expiry exists and future -->
+    <span th:if="${food.status.name() != 'EXPIRED' and food.expiryTime != null and !food.expiryTime.isBefore(T(java.time.LocalDateTime).now())}">
+        [[${#temporals.format(food.expiryTime, 'dd MMM HH:mm')}]]
+    </span>
+
+    <!-- ✅ 3. If truly no expiry -->
+    <span th:if="${food.status.name() != 'EXPIRED' and food.expiryTime == null}">
+        No expiry
+    </span>
+</p>
+
+    <!-- Timer ONLY if not expired -->
+    <div class="expiry-timer"
+         th:if="${food.expiryTime != null and food.expiryTime > T(java.time.LocalDateTime).now()}"
+         th:data-expiry-time="${food.expiryTime}">
+        <span class="countdown-text">Calculating...</span>
+    </div>
+</div>
+
+    <hr class="divider">
+
+    <!-- 👤 META -->
+    <div class="food-meta">
+        <p><i class="fa-solid fa-user"></i> 
+           <span th:text="${food.addedByName}"></span></p>
+
+        <p><i class="fa-solid fa-clock-rotate-left"></i> 
+           <span th:text="${#temporals.format(food.createdAt,'dd MMM, HH:mm')}"></span></p>
+    </div>
+
+    <hr class="divider">
+
+    <!-- ⚡ ACTIONS (UNCHANGED LOGIC) -->
+    <div class="food-footer">
+
+        <th:block th:if="${#strings.equalsIgnoreCase(user.role, 'NGO') or #strings.equalsIgnoreCase(user.role, 'VOLUNTEER')}">
+
+            <form th:if="${food.status.name() == 'AVAILABLE'}" action="/foods/claim" method="post">
+                <input type="hidden" name="foodId" th:value="${food.id}" />
+                <button type="submit" class="btn btn-primary">Claim Food</button>
+            </form>
+
+            <th:block th:if="${(#strings.equalsIgnoreCase(user.role, 'VOLUNTEER') or #strings.equalsIgnoreCase(user.role, 'NGO')) and food.status.name() == 'IN_PROGRESS' and food.claimedById == user.id}">
+                <a th:href="@{/deliveryProof(foodId=${food.id})}"
+                   class="btn btn-secondary">Complete Delivery</a>
+            </th:block>
+
+            <th:block th:if="${food.status.name() == 'COMPLETED'}">
+                <button class="btn btn-outline"
+                        th:attr="onclick='openRatingModal(' + ${food.id} + ', this)'"
+                        th:data-foodname="${food.foodName}">
+                    ⭐ Rate
+                </button>
+            </th:block>
+
+        </th:block>
+
+        <th:block th:if="${#strings.equalsIgnoreCase(user.role, 'DONOR') or #strings.equalsIgnoreCase(user.role, 'ADMIN')}">
+            <span th:if="${food.rating != null}" class="rating">
+                ⭐ <span th:text="${#numbers.formatDecimal(food.rating, 1, 1)}"></span>
+            </span>
+
+            <span th:if="${food.rating == null}" class="no-rating">
+                No rating
+            </span>
+
+            <!-- ✅ Delete Button for EXPIRED foods -->
+            <form th:if="${food.status.name() == 'EXPIRED'}" action="/foods/delete" method="post" style="display:inline-block; margin-left:1rem;">
+                <input type="hidden" name="foodId" th:value="${food.id}" />
+                <button type="submit" class="btn btn-outline text-danger" style="padding: 0.25rem 0.5rem; font-size: 0.875rem; border-color: var(--danger); color: var(--danger);" onclick="return confirm('Are you sure you want to delete this expired food listing?');">
+                    <i class="fa-solid fa-trash"></i> Delete
+                </button>
+            </form>
+        </th:block>
+
+    </div>
+</div>
+            
+            <!-- Empty State -->
+            <div id="emptyState" style="display: none; grid-column: 1 / -1; text-align: center; padding: 4rem;">
+                <div style="font-size: 5rem; color: #ccc; margin-bottom: 1.5rem; animation: float 3s ease-in-out infinite;">
+                    <i class="fa-solid fa-basket-shopping"></i>
+                </div>
+                <h3 style="color: #555; font-size: 1.8rem; margin-bottom: 0.5rem;">No Foods Found</h3>
+                <p class="text-muted" style="font-size: 1.1rem;">There are currently no food items available matching your criteria.</p>
+                <button class="btn btn-outline" style="margin-top: 1.5rem;" onclick="document.getElementById('searchInput').value=''; setFilter('ALL', document.querySelector('.filter-chip'));">Clear Filters</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/session-guard.js"></script>
+    <script src="/js/main.js"></script>
+    <script>
+        // Filtering Logic
+        let currentFilter = 'ALL';
+        
+        function setFilter(type, element) {
+            currentFilter = type;
+            // Update active styling
+            document.querySelectorAll('.filter-chip').forEach(el => el.classList.remove('active'));
+            element.classList.add('active');
+            filterFoods();
+        }
+        
+        function filterFoods() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const cards = document.querySelectorAll('.food-card');
+            let visibleCount = 0;
+            
+            cards.forEach(card => {
+                const name = card.getAttribute('data-name');
+                const loc = card.getAttribute('data-location');
+                const type = card.getAttribute('data-type');
+                
+                const matchesSearch = name.includes(searchTerm) || loc.includes(searchTerm);
+                const matchesFilter = currentFilter === 'ALL' || type === currentFilter;
+                
+                if (matchesSearch && matchesFilter) {
+                    card.style.display = 'flex';
+                    visibleCount++;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+
+            const emptyState = document.getElementById('emptyState');
+            if (visibleCount === 0) {
+                emptyState.style.display = 'block';
+            } else {
+                emptyState.style.display = 'none';
+            }
+        }
+        
+        // Run on load to handle purely empty backend lists
+        document.addEventListener('DOMContentLoaded', filterFoods);
+        
+        function setSort(sortBy, element) {
+            document.querySelectorAll('.filter-chip').forEach(el => el.classList.remove('active'));
+            element.classList.add('active');
+            
+            const grid = document.getElementById('foodsGrid');
+            const cards = Array.from(grid.querySelectorAll('.food-card'));
+            
+            if (sortBy === 'SERVINGS') {
+                cards.sort((a, b) => parseInt(b.getAttribute('data-servings')) - parseInt(a.getAttribute('data-servings')));
+            } else if (sortBy === 'EXPIRY') {
+                cards.sort((a, b) => new Date(a.getAttribute('data-expiry')) - new Date(b.getAttribute('data-expiry')));
+            }
+            
+            cards.forEach(card => grid.appendChild(card));
+        }
+
+        // Countdown Timer Logic
+        function updateTimers() {
+            const timerElements = document.querySelectorAll('.expiry-timer');
+            const now = new Date().getTime();
+            
+            timerElements.forEach(el => {
+                const expiryString = el.getAttribute('data-expiry-time');
+                if (!expiryString) {
+                    el.querySelector('.countdown-text').innerText = "No expiry";
+                    return;
+                }
+                
+                const expiryTime = new Date(expiryString).getTime();
+                const distance = expiryTime - now;
+                
+                if (distance < 0) {
+                    el.querySelector('.countdown-text').innerText = "EXPIRED";
+                    el.classList.add('timer-danger');
+                    el.classList.remove('timer-warning', 'timer-safe');
+                    return;
+                }
+                
+                const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                
+                el.querySelector('.countdown-text').innerText = `${hours}h ${minutes}m left`;
+                
+                // Colors based on urgency
+                if (hours < 2) {
+                    el.classList.add('timer-danger'); // Red badge logic
+                    el.classList.remove('timer-warning', 'timer-safe');
+                } else if (hours < 5) {
+                    el.classList.add('timer-warning'); // Yellow badge logic
+                    el.classList.remove('timer-danger', 'timer-safe');
+                } else {
+                    el.classList.add('timer-safe');
+                    el.classList.remove('timer-danger', 'timer-warning');
+                }
+            });
+        }
+        
+        setInterval(updateTimers, 60000); // Update every minute
+        updateTimers(); // Initial call
+    </script>
+    
+    <!-- ✅ Rating Modal -->
+<div id="ratingModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%;
+     background:rgba(0,0,0,0.7); z-index:9999; align-items:center; justify-content:center;">
+    <div style="background: var(--bg-card); border-radius: 1rem; padding: 2rem;
+                width: 90%; max-width: 400px; border: 1px solid var(--glass-border);">
+
+        <h3 style="margin-bottom: 0.5rem;">Rate Food</h3>
+        <p id="ratingFoodName" class="text-muted" style="margin-bottom: 1.5rem;">Food Name</p>
+
+        <form action="/foods/rate" method="post">
+            <input type="hidden" name="foodId" id="ratingFoodId"/>
+
+            <!-- Star Rating -->
+            <div style="margin-bottom: 1.5rem;">
+                <label style="display:block; margin-bottom: 0.5rem; color: var(--text-light); font-weight: 600;">
+                    Your Rating
+                </label>
+                <div style="display: flex; gap: 0.5rem;">
+                    <label th:each="i : ${#numbers.sequence(1, 5)}"
+                           style="cursor:pointer; font-size: 2rem; color: #fbbf24;">
+                        <input type="radio" name="rating" th:value="${i}"
+                               style="display:none;" required>
+                        ☆
+                    </label>
+                </div>
+                <!-- Simple star buttons using JS -->
+                <div id="starContainer" style="display: flex; gap: 0.5rem; font-size: 2rem; cursor:pointer;">
+                    <span class="star" data-value="1">☆</span>
+                    <span class="star" data-value="2">☆</span>
+                    <span class="star" data-value="3">☆</span>
+                    <span class="star" data-value="4">☆</span>
+                    <span class="star" data-value="5">☆</span>
+                </div>
+                <input type="hidden" name="rating" id="selectedRating" required/>
+            </div>
+
+            <!-- Comment -->
+            <div style="margin-bottom: 1.5rem;">
+                <label style="display:block; margin-bottom: 0.5rem;
+                              color: var(--text-light); font-weight: 600;">
+                    Comment (Optional)
+                </label>
+                <textarea name="comment" rows="3"
+                          style="width:100%; padding: 0.75rem; border-radius: 0.375rem;
+                                 border: 1px solid var(--glass-border);
+                                 background: rgba(15,23,42,0.5);
+                                 color: var(--text-light); font-family: inherit;"
+                          placeholder="Share your experience..."></textarea>
+            </div>
+
+            <div style="display: flex; gap: 1rem;">
+                <button type="button" onclick="closeRatingModal()"
+                        class="btn btn-outline" style="flex:1;">Cancel</button>
+                <button type="submit" class="btn btn-primary"
+                        style="flex:1;">Submit Rating</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - FoodShare</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        .password-container {
+            position: relative;
+        }
+        .toggle-password {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #777;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <a href="/" class="logo">
+                <i class="fa-solid fa-bowl-food"></i> FoodShare
+            </a>
+            <div class="nav-links">
+                <a href="/">Home</a>
+                <a href="/register" class="btn btn-primary">Join Us</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container auth-container">
+        <div class="auth-card glassmorphism">
+            <h2 class="section-title" style="font-size: 2rem; margin-bottom: 2rem;">Welcome Back</h2>
+            
+            <div th:if="${error}" class="alert alert-error">
+                <i class="fa-solid fa-circle-exclamation"></i>
+                <span th:text="${error}">Invalid credentials</span>
+            </div>
+            
+            <div th:if="${message}" class="alert alert-success">
+                <i class="fa-solid fa-circle-check"></i>
+                <span th:text="${message}">Action successful</span>
+            </div>
+
+            <form action="/login" method="post">
+                <input type="hidden" name="_csrf" th:value="${_csrf != null ? _csrf.token : ''}" />
+
+                <div class="form-group">
+                    <label for="email" class="form-label">Email Address</label>
+                    <input type="email" id="email" name="email" class="form-control" required placeholder="Enter your email">
+                </div>
+                
+                <div class="form-group">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                        <label for="password" class="form-label" style="margin-bottom: 0;">Password</label>
+                        <a href="/forgot-password" style="font-size: 14px; color: #28a745; text-decoration: none;">Forgot Password?</a>
+                    </div>
+                    <div class="password-container">
+                        <input type="password" id="password" name="password" class="form-control" required placeholder="Enter your password">
+                        <i class="fa-regular fa-eye toggle-password" onclick="toggleVisibility('password', this)"></i>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;">Login</button>
+            </form>
+            
+            <div class="auth-footer">
+                <p>Don't have an account? <a href="/register">Register here</a></p>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 FoodShare Community System. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        function toggleVisibility(inputId, icon) {
+            const input = document.getElementById(inputId);
+            if (input.type === "password") {
+                input.type = "text";
+                icon.classList.remove("fa-eye");
+                icon.classList.add("fa-eye-slash");
+            } else {
+                input.type = "password";
+                icon.classList.remove("fa-eye-slash");
+                icon.classList.add("fa-eye");
+            }
+        }
+    </script>
+</body>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 FoodShare Community System. All rights reserved.</p>
+        </div>
+    </footer>
+</body>
+</html>

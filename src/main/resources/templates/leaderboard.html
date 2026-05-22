@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leaderboard - FoodShare</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <a href="/" class="logo">
+                <i class="fa-solid fa-bowl-food"></i> FoodShare
+            </a>
+            <div class="nav-links">
+                <a href="/dashboard">Dashboard</a>
+                <a href="/logout" class="btn btn-outline text-danger">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container" style="padding: 3rem 0;">
+        <div style="text-align: center; margin-bottom: 3rem;">
+            <h1 class="section-title" style="margin-bottom: 0.5rem;">Community Leaderboard</h1>
+            <p class="text-muted">Celebrating our top contributors fighting hunger this month</p>
+        </div>
+
+        <div class="leaderboard-container">
+            <!-- Top Donors -->
+            <div class="glassmorphism">
+                <h2 style="text-align: center; margin-bottom: 2rem;"><i class="fa-solid fa-gift text-primary"></i> Top Donors</h2>
+                
+                <!-- If there's enough data for podium -->
+                <div class="podium" th:if="${topDonors != null and topDonors.size() >= 3}">
+                    <!-- Rank 2 -->
+                    <div class="podium-item rank-2">
+                        <div class="podium-avatar" th:text="${#strings.substring(topDonors[1].name, 0, 1)}">U</div>
+                        <div class="podium-name" th:text="${topDonors[1].name}">Name</div>
+                        <div class="podium-bar">2nd</div>
+                    </div>
+                    <!-- Rank 1 -->
+                    <div class="podium-item rank-1">
+                        <i class="fa-solid fa-crown" style="color: #fbbf24; font-size: 1.5rem; margin-bottom: 0.25rem;"></i>
+                        <div class="podium-avatar" th:text="${#strings.substring(topDonors[0].name, 0, 1)}">U</div>
+                        <div class="podium-name" th:text="${topDonors[0].name}">Name</div>
+                        <div class="podium-bar">1st</div>
+                    </div>
+                    <!-- Rank 3 -->
+                    <div class="podium-item rank-3">
+                        <div class="podium-avatar" th:text="${#strings.substring(topDonors[2].name, 0, 1)}">U</div>
+                        <div class="podium-name" th:text="${topDonors[2].name}">Name</div>
+                        <div class="podium-bar">3rd</div>
+                    </div>
+                </div>
+
+                <div class="leaderboard-list">
+                    <div th:each="donor, iterStat : ${topDonors}" th:if="${iterStat.index >= 3}" class="leaderboard-item">
+                        <div class="rank-number" th:text="${'#' + (iterStat.index + 1)}">#4</div>
+                        <div class="item-avatar" th:text="${#strings.substring(donor.name, 0, 1)}">U</div>
+                        <div class="item-details">
+                            <p class="item-name" th:text="${donor.name}">Donor Name</p>
+                            <small class="text-muted" th:text="${donor.totalDonations + ' Donations'}">5 Donations</small>
+                        </div>
+                        <div class="item-points">
+                            <span th:text="${donor.creditPoints}">50</span> <i class="fa-solid fa-star"></i>
+                        </div>
+                    </div>
+                    <p class="text-muted" style="text-align: center; padding: 2rem;" th:if="${topDonors == null or topDonors.isEmpty()}">Not enough data to display leaderboard.</p>
+                </div>
+            </div>
+
+            <!-- Top Volunteers -->
+            <div class="glassmorphism">
+                <h2 style="text-align: center; margin-bottom: 2rem;"><i class="fa-solid fa-truck-fast text-secondary"></i> Top Volunteers</h2>
+                
+                <div class="leaderboard-list">
+                    <!-- Iterating over Volunteers if available (Assuming passed as topVolunteers) -->
+                    <div th:each="volunteer, iterStat : ${topVolunteers}" class="leaderboard-item">
+                        <div class="rank-number" th:text="${'#' + (iterStat.index + 1)}">#1</div>
+                        <div class="item-avatar" th:text="${#strings.substring(volunteer.name, 0, 1)}">V</div>
+                        <div class="item-details">
+                            <p class="item-name" th:text="${volunteer.name}">Volunteer Name</p>
+                            <small class="text-muted" th:text="${volunteer.totalDeliveries + ' Deliveries'}">10 Deliveries</small>
+                        </div>
+                        <div class="item-points">
+                            <span th:text="${volunteer.creditPoints}">100</span> <i class="fa-solid fa-star"></i>
+                        </div>
+                    </div>
+                    <p class="text-muted" style="text-align: center; padding: 2rem;" th:if="${topVolunteers == null or topVolunteers.isEmpty()}">Not enough data to display leaderboard.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/session-guard.js"></script>
+</body>
+</html>

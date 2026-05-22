@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - FoodShare</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="layout">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <a href="/" class="sidebar-logo">
+                <i class="fa-solid fa-bowl-food"></i> FoodShare
+            </a>
+            
+            <nav>
+                <a href="/dashboard" class="nav-item active">
+                    <i class="fa-solid fa-table-columns"></i> Dashboard
+                </a>
+                
+                <!-- Donor Specific Links -->
+                <th:block th:if="${#strings.equalsIgnoreCase(user.role, 'DONOR')}">
+                    <a href="/addFood" class="nav-item">
+                        <i class="fa-solid fa-circle-plus"></i> Donate Food
+                    </a>
+                    <a href="/foods" class="nav-item">
+                        <i class="fa-solid fa-list"></i> My Donations
+                    </a>
+                </th:block>
+                
+                <!-- NGO / Volunteer Specific Links -->
+                <th:block th:if="${#strings.equalsIgnoreCase(user.role, 'NGO') or #strings.equalsIgnoreCase(user.role, 'VOLUNTEER')}">
+                    <a href="/foods" class="nav-item">
+                        <i class="fa-solid fa-magnifying-glass"></i> Find Food
+                    </a>
+                </th:block>
+                
+                <!-- Admin Specific Links -->
+                <th:block th:if="${#strings.equalsIgnoreCase(user.role, 'ADMIN')}">
+                    <a href="/users" class="nav-item">
+                        <i class="fa-solid fa-users-gear"></i> Manage Users
+                    </a>
+                    <a href="/foods" class="nav-item">
+                        <i class="fa-solid fa-list-check"></i> Manage Foods
+                    </a>
+                    <a href="/analytics" class="nav-item">
+                        <i class="fa-solid fa-chart-pie"></i> Analytics
+                    </a>
+                </th:block>
+
+                <a href="/leaderboard" class="nav-item">
+                    <i class="fa-solid fa-trophy"></i> Leaderboard
+                </a>
+                <a href="/achievements" class="nav-item">
+                    <i class="fa-solid fa-medal"></i> Achievements
+                </a>
+                <a href="/notifications" class="nav-item">
+                    <i class="fa-solid fa-bell"></i> Notifications
+                </a>
+                <a href="/profile" class="nav-item">
+                    <i class="fa-solid fa-user"></i> Profile
+                </a>
+                <a href="/logout" class="nav-item text-danger" style="margin-top: 2rem;">
+                    <i class="fa-solid fa-right-from-bracket"></i> Logout
+                </a>
+            </nav>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="top-navbar">
+                <div>
+                    <h2>Welcome, <span th:text="${user.name}">User</span> 👋</h2>
+                    <p class="text-muted">Here's what's happening today.</p>
+                </div>
+                <div class="user-info">
+                    <div class="badge badge-info" th:text="${user.role}">Role</div>
+                    
+                    <!-- show profile picture OR initials, not both -->
+                    <div class="user-avatar">
+                    <img th:if="${user.profilePicturePath != null}"
+                         th:src="${user.profilePicturePath}"
+                         style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;"
+                         alt="Profile">
+                    <span th:if="${user.profilePicturePath == null}"
+                          th:text="${#strings.substring(user.name, 0, 1)}">U</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="stats-grid">
+                <div class="stat-card glassmorphism">
+                    <div class="stat-icon"><i class="fa-solid fa-star"></i></div>
+                    <div class="stat-info">
+                        <h4>Credit Points</h4>
+                        <p th:text="${user.creditPoints}">0</p>
+                    </div>
+                </div>
+                
+                <!-- Donor Stats -->
+                <th:block th:if="${#strings.equalsIgnoreCase(user.role, 'DONOR')}">
+                    <div class="stat-card glassmorphism">
+                        <div class="stat-icon" style="color: var(--secondary); background: rgba(34,197,94,0.1);"><i class="fa-solid fa-box-open"></i></div>
+                        <div class="stat-info">
+                            <h4>Total Donations</h4>
+                            <p th:text="${user.totalDonations}">0</p>
+                        </div>
+                    </div>
+                </th:block>
+
+                <!-- NGO/Volunteer Stats -->
+                <th:block th:if="${#strings.equalsIgnoreCase(user.role, 'NGO') or #strings.equalsIgnoreCase(user.role, 'VOLUNTEER')}">
+                    <div class="stat-card glassmorphism">
+                        <div class="stat-icon" style="color: var(--secondary); background: rgba(34,197,94,0.1);"><i class="fa-solid fa-list-check"></i></div>
+                        <div class="stat-info">
+                            <h4>Total Available</h4>
+                            <p th:text="${ngoTotalAvailable}">0</p>
+                        </div>
+                    </div>
+                    <div class="stat-card glassmorphism">
+                        <div class="stat-icon" style="color: var(--info); background: rgba(14,165,233,0.1);"><i class="fa-solid fa-hand-holding-hand"></i></div>
+                        <div class="stat-info">
+                            <h4>Total Claimed</h4>
+                            <p th:text="${ngoTotalClaimed}">0</p>
+                        </div>
+                    </div>
+                    <div class="stat-card glassmorphism">
+                        <div class="stat-icon" style="color: var(--warning); background: rgba(245,158,11,0.1);"><i class="fa-solid fa-truck-fast"></i></div>
+                        <div class="stat-info">
+                            <h4>In Progress</h4>
+                            <p th:text="${ngoInProgress}">0</p>
+                        </div>
+                    </div>
+                    <div class="stat-card glassmorphism">
+                        <div class="stat-icon" style="color: var(--success); background: rgba(34,197,94,0.1);"><i class="fa-solid fa-check-double"></i></div>
+                        <div class="stat-info">
+                            <h4>Delivered</h4>
+                            <p th:text="${ngoDelivered}">0</p>
+                        </div>
+                    </div>
+                </th:block>
+                
+                <!-- Admin Stats -->
+                <th:block th:if="${#strings.equalsIgnoreCase(user.role, 'ADMIN')}">
+                    <div class="stat-card glassmorphism">
+                        <div class="stat-icon"><i class="fa-solid fa-users"></i></div>
+                        <div class="stat-info">
+                            <h4>Total Users</h4>
+                            <p th:text="${totalUsers}">0</p>
+                        </div>
+                    </div>
+                    <div class="stat-card glassmorphism">
+                        <div class="stat-icon" style="color: var(--secondary); background: rgba(34,197,94,0.1);"><i class="fa-solid fa-bowl-food"></i></div>
+                        <div class="stat-info">
+                            <h4>Total Foods</h4>
+                            <p th:text="${totalFoods}">0</p>
+                        </div>
+                    </div>
+                </th:block>
+            </div>
+
+            <!-- Dashboard Content -->
+            <div class="dashboard-grid">
+                <!-- Main Feed -->
+                <div class="dashboard-section">
+                    <div class="section-header">
+                        <h3>Recent Activity</h3>
+                        <a href="/foods" class="btn btn-outline" style="padding: 0.25rem 0.75rem; font-size: 0.875rem;">View All</a>
+                    </div>
+                    
+                    <div class="list-group">
+                        <!-- Dynamic content based on role -->
+                        <!-- If Admin -->
+                        <th:block th:if="${#strings.equalsIgnoreCase(user.role, 'ADMIN')}">
+                            <div th:each="food : ${recentFoods}" class="list-item">
+                                <div>
+                                    <h4 th:text="${food.foodName}">Food Name</h4>
+                                    <small class="text-muted">Added by <span th:text="${food.addedByName}">Name</span></small>
+                                </div>
+                                <span class="badge" 
+                                      th:classappend="${food.status == 'AVAILABLE' ? 'badge-success' : (food.status == 'IN_PROGRESS' ? 'badge-warning' : 'badge-info')}"
+                                      th:text="${food.status}">STATUS</span>
+                            </div>
+                            <p th:if="${recentFoods == null or recentFoods.isEmpty()}" class="text-muted">No recent foods.</p>
+                        </th:block>
+                        
+                        <!-- If Donor -->
+                        <th:block th:if="${#strings.equalsIgnoreCase(user.role, 'DONOR')}">
+                            <div th:each="food : ${myFoods}" class="list-item">
+                                <div>
+                                    <h4 th:text="${food.foodName}">Food Name</h4>
+                                    <small class="text-muted" th:text="${food.createdAt}">Date</small>
+                                </div>
+                                <div>
+                                    <span class="badge" 
+                                          th:classappend="${food.status == 'AVAILABLE' ? 'badge-success' : (food.status == 'IN_PROGRESS' ? 'badge-warning' : 'badge-info')}"
+                                          th:text="${food.status}">STATUS</span>
+                                          
+                                    <!-- Donor tracking message -->
+                                    <div th:if="${food.status == 'IN_PROGRESS'}" style="margin-top: 0.5rem; font-size: 0.85rem; color: var(--secondary);">
+                                        <i class="fa-solid fa-truck-fast"></i> Your food is being handled by <span th:text="${food.claimedByName}"></span>
+                                    </div>
+                                </div>
+                            </div>
+                            <p th:if="${myFoods == null or myFoods.isEmpty()}" class="text-muted">You haven't donated any food yet.</p>
+                        </th:block>
+                        
+                        <!-- If NGO/Volunteer -->
+                        <th:block th:if="${#strings.equalsIgnoreCase(user.role, 'NGO') or #strings.equalsIgnoreCase(user.role, 'VOLUNTEER')}">
+                            <h4 style="margin-bottom: 1rem; color: var(--text-light); border-bottom: 1px solid var(--glass-border); padding-bottom: 0.5rem;">Available Foods</h4>
+                            <div th:each="food : ${availableFoods}" class="list-item">
+                                <div>
+                                    <h4 th:text="${food.foodName}">Food Name</h4>
+                                    <small class="text-muted" th:text="${food.location}">Location</small>
+                                </div>
+                                <a th:href="@{/foods}" class="btn btn-primary" style="padding: 0.25rem 0.75rem; font-size: 0.875rem;">View</a>
+                            </div>
+                            <p th:if="${availableFoods == null or availableFoods.isEmpty()}" class="text-muted">No food currently available.</p>
+                            
+                            <!-- Work In Progress section -->
+                            <h4 style="margin-top: 2rem; margin-bottom: 1rem; color: var(--warning); border-bottom: 1px solid var(--glass-border); padding-bottom: 0.5rem;">Work In Progress</h4>
+                            <div th:each="food : ${inProgressFoods}" class="list-item" style="border-left: 3px solid var(--warning);">
+                                <div>
+                                    <h4 th:text="${food.foodName}">Food Name</h4>
+                                    <small class="text-muted">Donor: <span th:text="${food.addedByName}">Name</span></small>
+                                    <div style="margin-top: 0.5rem; font-size: 0.85rem; color: var(--danger);" 
+                                         th:if="${food.expiryTime != null}">
+                                        <i class="fa-solid fa-clock"></i> Deliver before: <span th:text="${#temporals.format(food.expiryTime, 'dd MMM HH:mm')}"></span>
+                                    </div>
+                                    <div style="margin-top: 0.5rem;">
+                                        <a th:href="@{/deliveryProof(foodId=${food.id})}" class="btn btn-secondary" style="padding: 0.2rem 0.5rem; font-size: 0.8rem;">Complete Delivery</a>
+                                    </div>
+                                </div>
+                                <span class="badge badge-warning">IN_PROGRESS</span>
+                            </div>
+                            <p th:if="${inProgressFoods == null or inProgressFoods.isEmpty()}" class="text-muted">You have no ongoing deliveries.</p>
+                            
+                            <!-- Completed section -->
+                            <h4 style="margin-top: 2rem; margin-bottom: 1rem; color: var(--success); border-bottom: 1px solid var(--glass-border); padding-bottom: 0.5rem;">Completed Deliveries</h4>
+                            <div th:each="food : ${completedFoods}" class="list-item" style="border-left: 3px solid var(--success);">
+                                <div>
+                                    <h4 th:text="${food.foodName}">Food Name</h4>
+                                    <small class="text-muted">Donor: <span th:text="${food.addedByName}">Name</span></small>
+                                </div>
+                                <span class="badge badge-success">COMPLETED</span>
+                            </div>
+                            <p th:if="${completedFoods == null or completedFoods.isEmpty()}" class="text-muted">You have no completed deliveries yet.</p>
+                        </th:block>
+                    </div>
+                </div>
+                
+                <!-- Quick Actions -->
+                <div class="dashboard-section">
+                    <h3 class="section-title" style="font-size: 1.25rem; text-align: left; margin-bottom: 1.5rem;">Quick Actions</h3>
+                    <div class="quick-actions">
+                        <th:block th:if="${#strings.equalsIgnoreCase(user.role, 'DONOR')}">
+                            <a href="/addFood" class="action-btn">
+                                <i class="fa-solid fa-plus-circle"></i>
+                                <div>
+                                    <h4>Donate Food</h4>
+                                    <small class="text-muted">List surplus food</small>
+                                </div>
+                            </a>
+                        </th:block>
+                        
+                        <th:block th:if="${#strings.equalsIgnoreCase(user.role, 'NGO') or #strings.equalsIgnoreCase(user.role, 'VOLUNTEER')}">
+                            <a href="/foods" class="action-btn">
+                                <i class="fa-solid fa-search"></i>
+                                <div>
+                                    <h4>Find Food</h4>
+                                    <small class="text-muted">Search available donations</small>
+                                </div>
+                            </a>
+                        </th:block>
+                        
+                        <a href="/profile" class="action-btn">
+                            <i class="fa-solid fa-user-pen"></i>
+                            <div>
+                                <h4>Edit Profile</h4>
+                                <small class="text-muted">Update your details</small>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="/js/session-guard.js"></script>
+</body>
+</html>

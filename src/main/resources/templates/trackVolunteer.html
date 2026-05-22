@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Tracking - FoodShare</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Leaflet CSS for Maps -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <a href="/" class="logo">
+                <i class="fa-solid fa-bowl-food"></i> FoodShare
+            </a>
+            <div class="nav-links">
+                <a href="/dashboard">Dashboard</a>
+                <a href="/logout" class="btn btn-outline text-danger">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container" style="padding: 3rem 0;">
+        <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem;">
+            <a href="/dashboard" class="btn btn-outline" style="padding: 0.25rem 0.75rem;"><i class="fa-solid fa-arrow-left"></i> Back</a>
+            <h1 style="margin: 0;">Live Volunteer Tracking</h1>
+        </div>
+
+        <div class="glassmorphism" style="margin-bottom: 2rem;">
+            <div class="map-container">
+                <div id="map"></div>
+            </div>
+            
+            <div class="tracking-status">
+                <div id="statusDot" class="status-dot"></div>
+                <div>
+                    <h3 style="margin-bottom: 0.25rem;" id="statusText">Tracking Active</h3>
+                    <p class="text-muted" style="margin: 0;" id="lastUpdatedText">Fetching location...</p>
+                </div>
+            </div>
+            
+            <!-- Hidden inputs for JS to read -->
+            <input type="hidden" id="volunteerId" th:value="${volunteerId}" />
+            <input type="hidden" id="userRole" th:value="${user.role}" />
+            <input type="hidden" id="csrfToken" th:value="${_csrf != null ? _csrf.token : ''}" />
+            
+            <div th:if="${#strings.equalsIgnoreCase(user.role, 'VOLUNTEER')}" style="margin-top: 1.5rem; text-align: center;">
+                <p class="text-muted" style="margin-bottom: 1rem;"><i class="fa-solid fa-info-circle"></i> As a volunteer, your location is being broadcasted while you are on this page.</p>
+                <button id="stopTrackingBtn" class="btn btn-primary" style="background: linear-gradient(135deg, var(--danger), #b91c1c); box-shadow: 0 4px 14px 0 rgba(239, 68, 68, 0.39);">
+                    <i class="fa-solid fa-stop-circle"></i> Stop Sharing Location
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="/js/session-guard.js"></script>
+    <script src="/js/location.js"></script>
+</body>
+</html>

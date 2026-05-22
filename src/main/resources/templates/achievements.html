@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Achievements - FoodShare</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <a href="/" class="logo">
+                <i class="fa-solid fa-bowl-food"></i> FoodShare
+            </a>
+            <div class="nav-links">
+                <a href="/dashboard">Dashboard</a>
+                <a href="/logout" class="btn btn-outline text-danger">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container" style="padding: 3rem 0;">
+        <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem;">
+            <a href="/dashboard" class="btn btn-outline" style="padding: 0.25rem 0.75rem;"><i class="fa-solid fa-arrow-left"></i> Back</a>
+            <h1 style="margin: 0;">My Achievements</h1>
+        </div>
+
+        <p class="text-muted" style="margin-bottom: 3rem; font-size: 1.1rem;">Track your progress and showcase the impact you've made in fighting hunger.</p>
+
+        <div class="badges-grid">
+            <div th:each="ach : ${achievements}" class="badge-card glassmorphism">
+                <div class="badge-icon">
+                    <i class="fa-solid fa-medal"></i>
+                </div>
+                <h3 class="badge-title" th:text="${ach.badgeName}">Badge Name</h3>
+                <p class="badge-date">Earned on <span th:text="${#temporals.format(ach.earnedAt, 'dd MMM yyyy')}">Date</span></p>
+            </div>
+            
+            <div th:if="${achievements == null or achievements.isEmpty()}" style="grid-column: 1 / -1; text-align: center; padding: 4rem;">
+                <i class="fa-solid fa-lock" style="font-size: 4rem; color: var(--glass-border); margin-bottom: 1rem;"></i>
+                <h3>No Badges Yet</h3>
+                <p class="text-muted">Start donating or delivering food to unlock achievements!</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/session-guard.js"></script>
+</body>
+</html>

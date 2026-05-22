@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registration Success - FoodShare</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+   
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <a href="/" class="logo">
+                <i class="fa-solid fa-bowl-food"></i> FoodShare
+            </a>
+            <div class="nav-links">
+                <a href="/">Home</a>
+                <a href="/login" class="btn btn-outline">Login</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container success-container">
+        <div class="success-card glassmorphism">
+            <div class="success-icon">
+                <i class="fa-solid fa-circle-check"></i>
+            </div>
+            <h2 class="success-title">Registration Successful!</h2>
+            <div class="success-message">
+                <p th:if="${message}" th:text="${message}">Your account has been created successfully.</p>
+                <p th:if="${isDonor}">Your account has been created successfully! You can login and start donating food right away.</p>
+                <p th:unless="${isDonor}">Your account has been created and is pending admin approval. You will be able to log in once your account is verified.</p>
+            </div>
+            <a href="/login" class="btn btn-primary btn-lg">Go to Login</a>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 FoodShare Community System. All rights reserved.</p>
+        </div>
+    </footer>
+</body>
+</html>

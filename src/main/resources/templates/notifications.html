@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notifications - FoodShare</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <a href="/" class="logo">
+                <i class="fa-solid fa-bowl-food"></i> FoodShare
+            </a>
+            <div class="nav-links">
+                <a href="/dashboard">Dashboard</a>
+                <a href="/logout" class="btn btn-outline text-danger">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container notifications-container">
+        <div class="header-actions">
+            <div>
+                <a href="/dashboard" class="btn btn-outline" style="padding: 0.25rem 0.75rem; margin-bottom: 1rem; display: inline-block;"><i class="fa-solid fa-arrow-left"></i> Back</a>
+                <h1 style="margin: 0;">Notifications</h1>
+            </div>
+            <button id="markAllRead" class="btn btn-secondary">Mark All as Read</button>
+        </div>
+
+        <div class="notifications-list" id="notificationsList">
+            <div th:each="notif : ${notifications}" 
+                 class="notification-item" 
+                 th:classappend="${!notif.read ? 'unread' : ''} + ' type-' + ${notif.type}"
+                 th:id="'notif-' + ${notif.id}">
+                 
+                <div class="notification-icon">
+                    <i class="fa-solid" 
+                       th:classappend="${notif.type == 'SUCCESS' ? 'fa-check' : (notif.type == 'ALERT' ? 'fa-triangle-exclamation' : (notif.type == 'WARNING' ? 'fa-clock' : 'fa-bell'))}"></i>
+                </div>
+                
+                <div class="notification-content">
+                    <div class="notification-message" th:text="${notif.message}">Notification message goes here...</div>
+                    <div class="notification-time">
+                        <i class="fa-regular fa-clock"></i>
+
+                        <span th:text="${#temporals.format(notif.createdAt, 'dd MMM yyyy, HH:mm')}">
+                            Date Time
+                        </span>
+
+                        <!-- MARK AS READ -->
+                        <button th:if="${!notif.read}"
+                                class="mark-read-btn ms-auto"
+                                th:onclick="'markAsRead(' + ${notif.id} + ')'"
+                                style="margin-left: auto;">
+                            Mark as Read
+                        </button>
+
+                        <!-- DELETE BUTTON (ONLY AFTER READ) -->
+                        <button th:if="${notif.read}"
+                                class="btn btn-danger btn-sm"
+                                th:onclick="'deleteNotification(' + ${notif.id} + ')'"
+                                style="margin-left: 10px;">
+                             Delete
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div th:if="${notifications == null or notifications.isEmpty()}" style="text-align: center; padding: 4rem;">
+                <i class="fa-regular fa-bell-slash" style="font-size: 4rem; color: var(--glass-border); margin-bottom: 1rem;"></i>
+                <h3>No Notifications</h3>
+                <p class="text-muted">You're all caught up!</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/session-guard.js"></script>
+    <script>
+        const csrfToken = document.querySelector('input[name="_csrf"]')?.value || '';
+
+        function markAsRead(id) {
+            fetch('/notifications/read/' + id, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRF-TOKEN': csrfToken
+                }
+            }).then(response => {
+                if(response.ok) {
+                    const item = document.getElementById('notif-' + id);
+                    item.classList.remove('unread');
+                    const btn = item.querySelector('.mark-read-btn');
+                    if(btn) btn.remove();
+                    
+                    // Add delete button dynamically
+                    const timeDiv = item.querySelector('.notification-time');
+                    if (timeDiv) {
+                        const deleteBtn = document.createElement('button');
+                        deleteBtn.className = 'btn btn-danger btn-sm';
+                        deleteBtn.style.marginLeft = '10px';
+                        deleteBtn.innerText = 'Delete';
+                        deleteBtn.onclick = () => deleteNotification(id);
+                        timeDiv.appendChild(deleteBtn);
+                    }
+                }
+            });
+        }
+
+        document.getElementById('markAllRead')?.addEventListener('click', function() {
+            fetch('/notifications/readAll', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRF-TOKEN': csrfToken
+                }
+            }).then(response => {
+                if(response.ok) {
+                    document.querySelectorAll('.notification-item.unread').forEach(item => {
+                        item.classList.remove('unread');
+                        const idStr = item.id.replace('notif-', '');
+                        const btn = item.querySelector('.mark-read-btn');
+                        if(btn) btn.remove();
+                        
+                        // Add delete button dynamically
+                        const timeDiv = item.querySelector('.notification-time');
+                        if (timeDiv && !timeDiv.querySelector('.btn-danger')) {
+                            const deleteBtn = document.createElement('button');
+                            deleteBtn.className = 'btn btn-danger btn-sm';
+                            deleteBtn.style.marginLeft = '10px';
+                            deleteBtn.innerText = 'Delete';
+                            deleteBtn.onclick = () => deleteNotification(idStr);
+                            timeDiv.appendChild(deleteBtn);
+                        }
+                    });
+                }
+            });
+        });
+    </script>
+    <script>
+function deleteNotification(id) {
+
+    if (!confirm("Delete this notification?")) return;
+
+    fetch('/notifications/delete', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded'
+        },
+        body: 'id=' + id
+    })
+    .then(response => {
+        if (response.ok) {
+            const item = document.getElementById('notif-' + id);
+            item.remove(); // remove without reload
+        }
+    });
+}
+</script>
+</body>
+</html>

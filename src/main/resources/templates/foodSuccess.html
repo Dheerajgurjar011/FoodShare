@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Donation Successful - FoodShare</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .success-container {
+            min-height: calc(100vh - 160px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 0;
+            text-align: center;
+        }
+        .success-card {
+            width: 100%;
+            max-width: 600px;
+            padding: 3rem;
+        }
+        .success-icon {
+            font-size: 5rem;
+            color: var(--secondary);
+            margin-bottom: 1.5rem;
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes popIn {
+            0% { transform: scale(0); }
+            100% { transform: scale(1); }
+        }
+        .success-title {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            color: var(--text-light);
+        }
+        .success-message {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+        }
+        .points-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(99, 102, 241, 0.1);
+            color: var(--primary);
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-weight: bold;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(99, 102, 241, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <a href="/" class="logo">
+                <i class="fa-solid fa-bowl-food"></i> FoodShare
+            </a>
+            <div class="nav-links">
+                <a href="/dashboard">Dashboard</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container success-container">
+        <div class="success-card glassmorphism">
+            <div class="success-icon">
+                <i class="fa-solid fa-hand-holding-heart"></i>
+            </div>
+            <h2 class="success-title">Thank You for Your Donation!</h2>
+            
+            <div class="points-badge">
+                <i class="fa-solid fa-star"></i>
+                <span>You earned +10 Credit Points</span>
+            </div>
+            
+            <div class="success-message">
+                <p>Your food listing has been posted successfully and is now marked as AVAILABLE. NGOs and Volunteers will be able to claim it.</p>
+                <p style="margin-top: 1rem; font-size: 0.95rem;">You can track the status of your donation from your dashboard.</p>
+            </div>
+            
+            <div style="display: flex; gap: 1rem; justify-content: center;">
+                <a href="/dashboard" class="btn btn-outline">Go to Dashboard</a>
+                <a href="/addFood" class="btn btn-primary">Donate More Food</a>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 FoodShare Community System. All rights reserved.</p>
+        </div>
+    </footer>
+    <script src="/js/session-guard.js"></script>
+</body>
+</html>

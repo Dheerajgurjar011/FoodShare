@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delivery Proof - FoodShare</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <a href="/" class="logo">
+                <i class="fa-solid fa-bowl-food"></i> FoodShare
+            </a>
+            <div class="nav-links">
+                <a href="/dashboard">Dashboard</a>
+                <a href="/logout" class="btn btn-outline text-danger">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="proof-container glassmorphism">
+            <h2 class="section-title" style="margin-bottom: 1rem;">Complete Delivery</h2>
+            <p class="text-muted" style="margin-bottom: 2rem;">Upload a photo of the food delivery to complete this task and earn points.</p>
+            
+            <div class="food-summary" th:if="${food != null}">
+                <h3 th:text="${food.foodName}">Food Title</h3>
+                <p style="margin: 0.5rem 0; color: var(--text-muted);"><i class="fa-solid fa-location-dot"></i> <span th:text="${food.location}">Location</span></p>
+                <p style="margin: 0; color: var(--text-muted);"><i class="fa-solid fa-user"></i> Donor: <span th:text="${food.addedByName}">Donor</span></p>
+            </div>
+
+            <form th:action="@{/foods/deliver}" method="post" enctype="multipart/form-data">
+                <input type="hidden" name="_csrf" th:value="${_csrf != null ? _csrf.token : ''}" />
+                <input type="hidden" name="foodId" th:value="${food.id}" />
+
+                <div class="upload-area" id="dropZone">
+                    <div class="upload-icon">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                    </div>
+                    <h3 style="margin-bottom: 0.5rem;">Click or Drag Image Here</h3>
+                    <p class="text-muted">JPG, PNG, JPEG (Max 200MB)</p>
+                    <input type="file" name="deliveryImage" id="fileInput" class="file-input" accept="image/jpeg, image/png, image/jpg, image/webp, image/heic, image/heif" required>
+                    
+                    <img id="imagePreview" class="image-preview" src="#" alt="Preview">
+                </div>
+                
+                <div class="form-group" style="text-align: left; margin-bottom: 2rem;">
+                    <label for="comments" class="form-label">Delivery Notes (Optional)</label>
+                    <textarea id="comments" name="comments" class="form-control" rows="3" placeholder="Any issues or comments regarding this delivery?"></textarea>
+                </div>
+                
+                <div style="display: flex; gap: 1rem; justify-content: space-between;">
+                    <a href="/dashboard" class="btn btn-outline">Cancel</a>
+                    <button type="submit" class="btn btn-primary" id="submitBtn" disabled>Complete & Submit</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="/js/session-guard.js"></script>
+    <script>
+        const fileInput = document.getElementById('fileInput');
+        const imagePreview = document.getElementById('imagePreview');
+        const submitBtn = document.getElementById('submitBtn');
+        const dropZone = document.getElementById('dropZone');
+
+        fileInput.addEventListener('change', function() {
+            const file = this.files[0];
+            if (file) {
+                // Check size (200MB)
+                if (file.size > 200 * 1024 * 1024) {
+                    alert('File is too large. Maximum size is 200MB.');
+                    this.value = '';
+                    imagePreview.style.display = 'none';
+                    submitBtn.disabled = true;
+                    return;
+                }
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    imagePreview.setAttribute('src', e.target.result);
+                    imagePreview.style.display = 'block';
+                    dropZone.querySelector('h3').style.display = 'none';
+                    dropZone.querySelector('.text-muted').style.display = 'none';
+                    dropZone.querySelector('.upload-icon').style.display = 'none';
+                    submitBtn.disabled = false;
+                }
+                reader.readAsDataURL(file);
+            } else {
+                imagePreview.style.display = 'none';
+                submitBtn.disabled = true;
+            }
+        });
+        
+        // Drag and drop visual cues
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, preventDefaults, false);
+        });
+
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropZone.addEventListener(eventName, () => dropZone.classList.add('dragover'), false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, () => dropZone.classList.remove('dragover'), false);
+        });
+    </script>
+</body>
+</html>

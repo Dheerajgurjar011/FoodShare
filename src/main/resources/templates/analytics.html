@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics Dashboard - Admin</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+   
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <a href="/" class="logo">
+                <i class="fa-solid fa-bowl-food"></i> FoodShare
+            </a>
+            <div class="nav-links">
+                <a href="/dashboard">Dashboard</a>
+                <a href="/users">Manage Users</a>
+                <a href="/logout" class="btn btn-outline text-danger">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container" style="padding: 3rem 0;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <div>
+                <a href="/dashboard" class="btn btn-outline" style="padding: 0.25rem 0.75rem; margin-bottom: 1rem; display: inline-block;"><i class="fa-solid fa-arrow-left"></i> Back to Dashboard</a>
+                <h1 style="margin: 0;">Analytics & Reports</h1>
+            </div>
+            <button class="btn btn-primary" onclick="window.print()"><i class="fa-solid fa-download"></i> Export Report</button>
+        </div>
+
+        <!-- Hidden inputs for Chart.js to consume real data later, using dummy values if null for layout -->
+        <!-- ✅ real data for charts -->
+        <input type="hidden" id="donorCount" th:value="${donorCount}"/>
+        <input type="hidden" id="ngoCount" th:value="${ngoCount}"/>
+        <input type="hidden" id="volunteerCount" th:value="${volunteerCount}"/>
+        <input type="hidden" id="availableCount" th:value="${availableCount}"/>
+        <input type="hidden" id="claimedCount" th:value="${claimedCount}"/>
+        <input type="hidden" id="deliveredCount" th:value="${deliveredCount}"/>
+
+        <div class="stats-overview">
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fa-solid fa-users"></i></div>
+                <div class="stat-info">
+                    <h4>Total Registered Users</h4>
+                    <p th:text="${totalUsers}">0</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="color: var(--secondary); background: rgba(34,197,94,0.1);"><i class="fa-solid fa-bowl-food"></i></div>
+                <div class="stat-info">
+                    <h4>Total Foods Donated</h4>
+                    <p th:text="${totalFoods}">0</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="color: #fbbf24; background: rgba(251,191,36,0.1);"><i class="fa-solid fa-truck-fast"></i></div>
+                <div class="stat-info">
+                    <h4>Successful Deliveries</h4>
+                    <p th:text="${deliveredCount}">0</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="analytics-grid">
+            <div class="chart-container">
+                <h3 style="margin-bottom: 1rem;">Daily Donations Overview (Last 7 Days)</h3>
+                <canvas id="donationsChart"></canvas>
+            </div>
+            
+            <div class="chart-container">
+                <h3 style="margin-bottom: 1rem;">User Roles Distribution</h3>
+                <canvas id="rolesChart"></canvas>
+            </div>
+        </div>
+
+        <div class="chart-container" style="height: auto; padding-bottom: 2rem;">
+            <h3 style="margin-bottom: 1rem;">Food Status Distribution</h3>
+            <canvas id="statusChart" style="max-height: 300px;"></canvas>
+        </div>
+    </div>
+
+    <script src="/js/session-guard.js"></script>
+    <script src="/js/charts.js"></script>
+</body>
+</html>

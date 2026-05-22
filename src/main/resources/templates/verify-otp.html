@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify Email - FoodShare</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .otp-inputs {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+        .otp-inputs input {
+            width: 45px;
+            height: 55px;
+            font-size: 24px;
+            text-align: center;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+        }
+        .otp-inputs input:focus {
+            outline: none;
+            border-color: #28a745;
+            box-shadow: 0 0 0 3px rgba(40, 167, 69, 0.2);
+        }
+        /* Hide number arrows */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <a href="/" class="logo">
+                <i class="fa-solid fa-bowl-food"></i> FoodShare
+            </a>
+        </div>
+    </nav>
+
+    <div class="container auth-container">
+        <div class="auth-card glassmorphism" style="text-align: center;">
+            <div style="font-size: 3rem; color: #28a745; margin-bottom: 1rem;">
+                <i class="fa-solid fa-envelope-circle-check"></i>
+            </div>
+            <h2 class="section-title" style="font-size: 2rem; margin-bottom: 1rem;">Verify Your Email</h2>
+            <p style="color: #666; margin-bottom: 2rem;">We've sent a 6-digit OTP to <br> <strong th:text="${email}"></strong></p>
+            
+            <div th:if="${error}" class="alert alert-error" style="text-align: left;">
+                <i class="fa-solid fa-circle-exclamation"></i>
+                <span th:text="${error}"></span>
+            </div>
+            
+            <div th:if="${message}" class="alert alert-success" style="text-align: left;">
+                <i class="fa-solid fa-circle-check"></i>
+                <span th:text="${message}"></span>
+            </div>
+
+            <form action="/verify-otp" method="post" id="otpForm">
+                <input type="hidden" name="_csrf" th:value="${_csrf != null ? _csrf.token : ''}" />
+                <input type="hidden" name="email" th:value="${email}" />
+                <input type="hidden" id="fullOtp" name="otp" />
+
+                <div class="otp-inputs" id="otpContainer">
+                    <input type="text" maxlength="1" oninput="moveToNext(this, 'otp2')" onkeydown="handleBackspace(event, this, null)" autofocus>
+                    <input type="text" id="otp2" maxlength="1" oninput="moveToNext(this, 'otp3')" onkeydown="handleBackspace(event, this, 'otpContainer').previousElementSibling">
+                    <input type="text" id="otp3" maxlength="1" oninput="moveToNext(this, 'otp4')" onkeydown="handleBackspace(event, this, 'otp2')">
+                    <input type="text" id="otp4" maxlength="1" oninput="moveToNext(this, 'otp5')" onkeydown="handleBackspace(event, this, 'otp3')">
+                    <input type="text" id="otp5" maxlength="1" oninput="moveToNext(this, 'otp6')" onkeydown="handleBackspace(event, this, 'otp4')">
+                    <input type="text" id="otp6" maxlength="1" oninput="submitOtp()" onkeydown="handleBackspace(event, this, 'otp5')">
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;">Verify Account</button>
+            </form>
+
+            <form action="/resend-otp" method="post" style="margin-top: 1.5rem;">
+                <input type="hidden" name="_csrf" th:value="${_csrf != null ? _csrf.token : ''}" />
+                <input type="hidden" name="email" th:value="${email}" />
+                <button type="submit" style="background: none; border: none; color: #28a745; cursor: pointer; text-decoration: underline; font-size: 14px;">Didn't receive code? Resend OTP</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Set up the backspace correctly
+        const inputs = document.querySelectorAll('.otp-inputs input');
+        
+        inputs.forEach((input, index) => {
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Backspace' && !input.value && index > 0) {
+                    inputs[index - 1].focus();
+                }
+            });
+            input.addEventListener('input', (e) => {
+                // only allow numbers
+                input.value = input.value.replace(/[^0-9]/g, '');
+                
+                if (input.value && index < inputs.length - 1) {
+                    inputs[index + 1].focus();
+                }
+            });
+        });
+
+        document.getElementById('otpForm').addEventListener('submit', function(e) {
+            let otp = '';
+            inputs.forEach(input => {
+                otp += input.value;
+            });
+            document.getElementById('fullOtp').value = otp;
+            
+            if (otp.length < 6) {
+                e.preventDefault();
+                alert('Please enter all 6 digits');
+            }
+        });
+    </script>
+</body>
+</html>

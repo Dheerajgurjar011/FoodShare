@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - FoodShare</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <a href="/" class="logo">
+                <i class="fa-solid fa-bowl-food"></i> FoodShare
+            </a>
+            <div class="nav-links">
+                <a href="/dashboard">Dashboard</a>
+                <a href="/logout" class="btn btn-outline text-danger">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container" style="padding-bottom: 4rem;">
+        <div class="profile-container">
+            <!-- Left Side: Profile Summary -->
+            <div>
+                <div class="glassmorphism profile-card">
+                    <!-- Show profile picture if exists, otherwise show initials -->
+                <div class="avatar-large" th:if="${user.profilePicturePath == null}">
+                    <span th:text="${#strings.substring(user.name, 0, 1)}">U</span>
+                </div>
+                <img th:if="${user.profilePicturePath != null}"
+                     th:src="${user.profilePicturePath}"
+                     class="avatar-large"
+                     style="object-fit: cover;"
+                     alt="Profile Picture">
+                    <h2 th:text="${user.name}">John Doe</h2>
+                    <p class="text-muted" th:text="${user.role}">Role</p>
+                    
+                    <div style="margin: 1.5rem 0;">
+                        <span class="badge" 
+                              th:classappend="${user.status == 'APPROVED' ? 'badge-success' : 'badge-warning'}"
+                              th:text="${user.status}">APPROVED</span>
+                    </div>
+                    
+                    <div style="text-align: left; margin-top: 2rem;">
+                        <div class="info-row">
+                            <span class="text-muted">Credit Points</span>
+                            <strong th:text="${user.creditPoints}">0</strong>
+                        </div>
+                        <div class="info-row" th:if="${#strings.equalsIgnoreCase(user.role, 'DONOR')}">
+                            <span class="text-muted">Total Donations</span>
+                            <strong th:text="${user.totalDonations}">0</strong>
+                        </div>
+                        <div class="info-row" th:if="${#strings.equalsIgnoreCase(user.role, 'VOLUNTEER')}">
+                            <span class="text-muted">Total Deliveries</span>
+                            <strong th:text="${user.totalDeliveries}">0</strong>
+                        </div>
+                        <div class="info-row">
+                            <span class="text-muted">Joined On</span>
+                            <strong th:text="${#temporals.format(user.createdAt, 'dd MMM yyyy')}">Date</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Side: Edit Form -->
+            <div>
+                <div class="glassmorphism">
+                    <h3 style="margin-bottom: 1.5rem; border-bottom: 1px solid var(--glass-border); padding-bottom: 1rem;">Edit Profile</h3>
+                    
+                    <div th:if="${message}" class="alert alert-success" style="padding: 1rem; background: rgba(34,197,94,0.1); color: var(--secondary); border-radius: 0.5rem; margin-bottom: 1.5rem;">
+                        <i class="fa-solid fa-circle-check"></i> <span th:text="${message}">Success message</span>
+                    </div>
+
+                    <form action="/profile/update" method="post" enctype="multipart/form-data">
+                        <input type="hidden" name="_csrf" th:value="${_csrf != null ? _csrf.token : ''}" />
+                        
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="name" class="form-label">Full Name</label>
+                                <input type="text" id="name" name="name" class="form-control" th:value="${user.name}" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="phone" class="form-label">Phone Number</label>
+                                <input type="tel" id="phone" name="phone" class="form-control" 
+                                       th:value="${user.phone}" required 
+                                       pattern="^[6-9][0-9]{9}$" 
+                                       minlength="10" 
+                                       maxlength="10" 
+                                       title="Enter valid 10 digit Indian mobile number">
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="email" class="form-label">Email Address (Cannot be changed)</label>
+                            <input type="email" id="email" class="form-control" th:value="${user.email}" readonly style="opacity: 0.7; cursor: not-allowed;">
+                        </div>
+                        
+                        <h4 style="margin-top: 2rem; margin-bottom: 1rem;">Change Password</h4>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="newPassword" class="form-label">New Password</label>
+                                <input type="password" id="newPassword" name="newPassword" class="form-control" placeholder="Leave blank to keep current">
+                            </div>
+                        </div>
+                        <div class="form-group" style="margin-top: 1.5rem;">
+                            <label class="form-label">
+                                <i class="fa-solid fa-camera"></i> Profile Picture
+                            </label>
+                            <input type="file"
+                                   id="profilePictureInput"
+                                   name="profilePicture"
+                                   class="form-control"
+                                   accept=".jpg,.jpeg,.png">
+                            <small style="color: var(--text-muted); margin-top: 4px; display: block;">
+                               JPG, PNG — Max 7MB
+                            </small>
+                            
+                            <!-- Show current picture preview -->
+                            <div id="previewContainer" style="margin-top: 12px;">
+                                <div th:if="${user.profilePicturePath != null}">
+                                    <img id="previewImage" th:src="${user.profilePicturePath}"
+                                         style="width: 80px; height: 80px; border-radius: 50%; object-fit: cover; border: 2px solid var(--primary);"
+                                         alt="Current Photo">
+                                    <small id="previewText" style="color: var(--text-muted); margin-left: 10px;">Current photo</small>
+                                </div>
+                                <div th:if="${user.profilePicturePath == null}" style="display:none;" id="newPreviewDiv">
+                                    <img id="previewImageNew" src=""
+                                         style="width: 80px; height: 80px; border-radius: 50%; object-fit: cover; border: 2px solid var(--primary);"
+                                         alt="New Photo">
+                                    <small style="color: var(--text-muted); margin-left: 10px;">New photo preview</small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary" style="margin-top: 1rem;"><i class="fa-solid fa-save"></i> Update Profile Picture & Save</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer" style="margin-top: auto;">
+        <div class="container">
+            <p>&copy; 2026 FoodShare Community System. All rights reserved.</p>
+        </div>
+    </footer>
+    <script src="/js/session-guard.js"></script>
+    <script>
+        document.getElementById('profilePictureInput').addEventListener('change', function(event) {
+            const file = event.target.files[0];
+            if (file) {
+                // validate size on frontend
+                if (file.size > 7 * 1024 * 1024) {
+                    alert('File size must be less than 7MB');
+                    this.value = '';
+                    return;
+                }
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const existingPreview = document.getElementById('previewImage');
+                    if (existingPreview) {
+                        existingPreview.src = e.target.result;
+                        document.getElementById('previewText').innerText = 'New photo preview';
+                    } else {
+                        const newPreviewDiv = document.getElementById('newPreviewDiv');
+                        newPreviewDiv.style.display = 'block';
+                        document.getElementById('previewImageNew').src = e.target.result;
+                    }
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+    </script>
+</body>
+</html>
